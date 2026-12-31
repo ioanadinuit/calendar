@@ -21,7 +21,7 @@ import java.util.Set;
  * Fasting of a day, given as an old-style date.
  * <ul>
  * <li>Monday, Wednesday, Friday: no oil, no fish; oil from Thomas Sunday to Pentecost and in the
- * days after a great feast.</li>
+ * days after a feast that closes a fast.</li>
  * <li>Great Lent and the Dormition fast: weekdays no oil and no fish, Saturday and Sunday oil;
  * fish only on the Annunciation (outside Holy Week), on Palm Sunday and on the Transfiguration.</li>
  * <li>Apostles' and Nativity fasts: Mon/Wed/Fri no oil and no fish, Tue/Thu oil, Sat/Sun fish;
@@ -124,14 +124,13 @@ public final class FastRule {
     }
 
     /**
-     * Days after Nativity, Theophany, the Meeting, Sts Peter and Paul (the Synaxis of the Twelve),
-     * Dormition, Nativity of the Theotokos and her Entry.
+     * Days after the feasts that close a fast, up to the leave-taking: Nativity, Theophany,
+     * Sts Peter and Paul (the Synaxis of the Twelve) and Dormition.
      */
     private boolean isAfterGreatFeast(MonthDay julian) {
         return !julian.isBefore(MonthDay.of(12, 26)) || !julian.isAfter(MonthDay.of(1, 4))
-                || within(julian, 1, 7, 1, 14) || within(julian, 2, 3, 2, 9)
-                || julian.equals(MonthDay.of(6, 30)) || within(julian, 8, 16, 8, 23)
-                || within(julian, 9, 9, 9, 12) || within(julian, 11, 22, 11, 25);
+                || within(julian, 1, 7, 1, 14) || julian.equals(MonthDay.of(6, 30))
+                || within(julian, 8, 16, 8, 23);
     }
 
     private FastLevel eased(FastLevel base, MonthDay julian, Rank rank, long fromPascha) {
