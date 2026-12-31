@@ -123,10 +123,14 @@ public final class FastRule {
         return pentecostarion || isAfterGreatFeast(julian) ? OIL : STRICT;
     }
 
-    /** Days after Nativity, Theophany, the Meeting, Dormition, Nativity of the Theotokos and her Entry. */
+    /**
+     * Days after Nativity, Theophany, the Meeting, Sts Peter and Paul (the Synaxis of the Twelve),
+     * Dormition, Nativity of the Theotokos and her Entry.
+     */
     private boolean isAfterGreatFeast(MonthDay julian) {
         return !julian.isBefore(MonthDay.of(12, 26)) || !julian.isAfter(MonthDay.of(1, 4))
-                || within(julian, 1, 7, 1, 14) || within(julian, 2, 3, 2, 9) || within(julian, 8, 16, 8, 23)
+                || within(julian, 1, 7, 1, 14) || within(julian, 2, 3, 2, 9)
+                || julian.equals(MonthDay.of(6, 30)) || within(julian, 8, 16, 8, 23)
                 || within(julian, 9, 9, 9, 12) || within(julian, 11, 22, 11, 25);
     }
 
