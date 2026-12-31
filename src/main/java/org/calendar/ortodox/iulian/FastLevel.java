@@ -2,7 +2,9 @@ package org.calendar.ortodox.iulian;
 
 /** What a day allows, from the strictest to no fast at all. */
 public enum FastLevel {
-    /** A fast day by its date (eves, Beheading of St John, Exaltation of the Cross): always written out. */
+    /** Beheading of St John and Exaltation of the Cross: always written out. */
+    BLACK_FAST("(post negru)"),
+    /** Eves of Nativity and Theophany: always written out. */
     FAST_DAY("(post)"),
     /** No oil, no fish: left blank, as in the printed calendars. */
     STRICT(""),

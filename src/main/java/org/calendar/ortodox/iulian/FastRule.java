@@ -1,6 +1,7 @@
 package org.calendar.ortodox.iulian;
 
 import static java.time.temporal.ChronoUnit.DAYS;
+import static org.calendar.ortodox.iulian.FastLevel.BLACK_FAST;
 import static org.calendar.ortodox.iulian.FastLevel.DAIRY;
 import static org.calendar.ortodox.iulian.FastLevel.FAST_DAY;
 import static org.calendar.ortodox.iulian.FastLevel.FAST_FREE;
@@ -26,7 +27,7 @@ import java.util.Set;
  * fish only on the Annunciation (outside Holy Week), on Palm Sunday and on the Transfiguration.</li>
  * <li>Apostles' and Nativity fasts: Mon/Wed/Fri no oil and no fish, Tue/Thu oil, Sat/Sun fish;
  * in the Nativity fast fish only from 21 November to 19 December.</li>
- * <li>A fast that begins on a Saturday or Sunday keeps that first weekend without oil or fish.</li>
+ * <li>The first day of a fast is never eased, whatever the weekday.</li>
  * <li>Outside Great Lent and the Dormition fast, a (†) feast on a fast day brings fish and a
  * red-cross †) feast brings oil.</li>
  * </ul>
@@ -36,9 +37,12 @@ public final class FastRule {
     /** Marked †) in the sheet, yet they bring fish on a fast day. */
     private static final Set<MonthDay> FISH_FEASTS = Set.of(
             MonthDay.of(6, 24), MonthDay.of(6, 29), MonthDay.of(8, 15), MonthDay.of(9, 8));
-    /** Eves and feasts kept as fast days whatever the weekday. */
-    private static final Set<MonthDay> FAST_DAYS = Set.of(
-            MonthDay.of(1, 5), MonthDay.of(8, 29), MonthDay.of(9, 14), MonthDay.of(12, 24));
+    /** Feasts kept as a black fast whatever the weekday. */
+    private static final Set<MonthDay> BLACK_FASTS = Set.of(MonthDay.of(8, 29), MonthDay.of(9, 14));
+    /** Eves kept as fast days whatever the weekday. */
+    private static final Set<MonthDay> EVES = Set.of(MonthDay.of(1, 5), MonthDay.of(12, 24));
+    /** First day of the Dormition and Nativity fasts: never eased, whatever the weekday. */
+    private static final Set<MonthDay> FAST_OPENINGS = Set.of(MonthDay.of(8, 1), MonthDay.of(11, 15));
     private static final int MID_PENTECOST = 24;
 
     public FastLevel levelOf(LocalDate day, Rank rank) {
@@ -54,10 +58,13 @@ public final class FastRule {
         if (fromPascha >= -48 && fromPascha <= -1) {
             return greatLent(fromPascha, julian, weekday);
         }
-        if (FAST_DAYS.contains(julian)) {
+        if (BLACK_FASTS.contains(julian)) {
+            return BLACK_FAST;
+        }
+        if (EVES.contains(julian)) {
             return FAST_DAY;
         }
-        if (opensFastOnWeekend(day)) {
+        if (FAST_OPENINGS.contains(julian)) {
             return STRICT;
         }
         if (within(julian, 8, 1, 8, 14)) {
@@ -90,22 +97,6 @@ public final class FastRule {
             return FISH;
         }
         return isWeekend(weekday) ? OIL : STRICT;
-    }
-
-    /**
-     * A fast that begins on a Saturday or Sunday does not open with oil or fish: that first
-     * weekend is kept strictly. Only the Dormition (1 August) and Nativity (15 November) fasts
-     * can begin on a weekend; Great Lent and the Apostles' fast always begin on a Monday.
-     */
-    private boolean opensFastOnWeekend(LocalDate day) {
-        return isOpeningWeekend(day, LocalDate.of(day.getYear(), 8, 1))
-                || isOpeningWeekend(day, LocalDate.of(day.getYear(), 11, 15));
-    }
-
-    private boolean isOpeningWeekend(LocalDate day, LocalDate fastStart) {
-        long sinceStart = DAYS.between(fastStart, day);
-        return isWeekend(weekday(fastStart)) && isWeekend(weekday(day))
-                && sinceStart >= 0 && sinceStart <= 1;
     }
 
     /** A day outside Great Lent and the Dormition fast, before any feast eases it. */
