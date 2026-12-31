@@ -29,9 +29,13 @@ final class MovableFeasts {
             entry(6, new Feast(Rank.GREAT, "Sfintele Paști — Sâmbătă în Săptămâna Luminată")),
             entry(7, new Feast(Rank.GREAT, "")),
             entry(24, new Feast(Rank.RED, "Înjumătățirea Praznicului")),
+            entry(31, new Feast(Rank.NONE, "Odovania Înjumătățirii Praznicului")),
+            entry(38, new Feast(Rank.NONE, "Odovania Praznicului Învierii Domnului")),
             entry(39, new Feast(Rank.GREAT, "ÎNĂLȚAREA DOMNULUI")),
+            entry(47, new Feast(Rank.NONE, "Odovania Praznicului Înălțării Domnului")),
             entry(49, new Feast(Rank.GREAT, "")),
             entry(50, new Feast(Rank.GREAT, "SFÂNTA TREIME")),
+            entry(55, new Feast(Rank.NONE, "Odovania Praznicului Pogorârii Sfântului Duh")),
             entry(56, new Feast(Rank.NONE, "Lăsatul secului pentru Postul Sfinților Apostoli")),
             entry(57, new Feast(Rank.NONE, "Începutul Postului Sfinților Apostoli")));
 
