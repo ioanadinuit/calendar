@@ -1,11 +1,8 @@
 package org.calendar.ortodox.iulian;
 
-import static org.calendar.ortodox.iulian.Paschalion.fromJulian;
 import static org.calendar.ortodox.iulian.Paschalion.pascha;
-import static org.calendar.ortodox.iulian.Paschalion.toJulian;
-import static java.time.DayOfWeek.SUNDAY;
-import static java.time.temporal.TemporalAdjusters.next;
-import static java.time.temporal.TemporalAdjusters.previous;
+import static org.calendar.ortodox.iulian.Paschalion.sundayAfter;
+import static org.calendar.ortodox.iulian.Paschalion.sundayBefore;
 
 import java.time.LocalDate;
 import java.time.MonthDay;
@@ -16,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Places the Sundays of a civil year: Triodion and Pentecostarion by Pascha, the Sundays
+ * Places the Sundays of an old-style year, on old-style dates: Triodion and Pentecostarion by Pascha, the Sundays
  * after Pentecost in a row up to the Exaltation of the Cross, the Luke Sundays by their
  * old-style dates, and the left-over Sundays before the next Triodion.
  */
@@ -37,14 +34,14 @@ public final class SundayNamer {
 
     private final Map<LocalDate, Sunday> names = new HashMap<>();
 
-    public SundayNamer(int civilYear) {
-        addCycle(civilYear - 1);
-        addCycle(civilYear);
+    public SundayNamer(int year) {
+        addCycle(year - 1);
+        addCycle(year);
     }
 
     /** That Sunday, or null when the day is not a named Sunday. */
-    public Sunday sundayOn(LocalDate civilDate) {
-        return names.get(civilDate);
+    public Sunday sundayOn(LocalDate oldStyleDate) {
+        return names.get(oldStyleDate);
     }
 
     /**
@@ -82,9 +79,9 @@ public final class SundayNamer {
     }
 
     private LocalDate addSundaysUpToTheCross(LocalDate pascha, int year) {
-        LocalDate cross = fromJulian(year, 9, 14);
-        LocalDate beforeCross = cross.with(previous(SUNDAY));
-        LocalDate afterCross = cross.with(next(SUNDAY));
+        LocalDate cross = LocalDate.of(year, 9, 14);
+        LocalDate beforeCross = sundayBefore(cross);
+        LocalDate afterCross = sundayAfter(cross);
         LocalDate sunday = pascha.plusWeeks(8);
         for (int number = 1; sunday.isBefore(beforeCross); number++) {
             names.put(sunday, SundayNames.afterPentecost(number));
@@ -97,17 +94,17 @@ public final class SundayNamer {
 
     /** The Sunday of 13-19 July (old style) also keeps the Fathers of the first six Councils. */
     private void addFathersOfSixCouncils(int year) {
-        LocalDate sunday = fromJulian(year, 7, 12).with(next(SUNDAY));
+        LocalDate sunday = sundayAfter(LocalDate.of(year, 7, 12));
         Sunday named = names.get(sunday);
         names.put(sunday, new Sunday(named.name() + SundayNames.SIX_COUNCILS, named.readings()));
     }
 
     private void addLukeSundays(LocalDate afterCross, int year) {
         Deque<Integer> floating = new ArrayDeque<>(FLOATING_LUKE);
-        LocalDate beforeNativity = fromJulian(year, 12, 25).with(previous(SUNDAY));
+        LocalDate beforeNativity = sundayBefore(LocalDate.of(year, 12, 25));
         LocalDate sunday = afterCross.plusWeeks(1);
         while (sunday.isBefore(beforeNativity)) {
-            int dated = datedLukeSunday(MonthDay.from(toJulian(sunday)));
+            int dated = datedLukeSunday(MonthDay.from(sunday));
             int number = dated > 0 ? dated : floating.isEmpty() ? EXTRA_LUKE : floating.poll();
             names.put(sunday, SundayNames.afterPentecost(number));
             sunday = sunday.plusWeeks(1);
@@ -126,8 +123,8 @@ public final class SundayNamer {
     }
 
     private LocalDate addNativitySundays(int year) {
-        LocalDate theophany = fromJulian(year + 1, 1, 6);
-        LocalDate first = fromJulian(year, 12, 25).with(next(SUNDAY));
+        LocalDate theophany = LocalDate.of(year + 1, 1, 6);
+        LocalDate first = sundayAfter(LocalDate.of(year, 12, 25));
         LocalDate second = first.plusWeeks(1);
         if (second.isBefore(theophany)) {
             names.put(first, SundayNames.AFTER_NATIVITY);
@@ -135,7 +132,7 @@ public final class SundayNamer {
         } else {
             names.put(first, SundayNames.AFTER_NATIVITY_BEFORE_THEOPHANY);
         }
-        LocalDate afterTheophany = theophany.with(next(SUNDAY));
+        LocalDate afterTheophany = sundayAfter(theophany);
         names.put(afterTheophany, SundayNames.AFTER_THEOPHANY);
         return afterTheophany;
     }

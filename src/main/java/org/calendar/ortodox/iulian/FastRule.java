@@ -8,9 +8,8 @@ import static org.calendar.ortodox.iulian.FastLevel.FISH;
 import static org.calendar.ortodox.iulian.FastLevel.NONE;
 import static org.calendar.ortodox.iulian.FastLevel.OIL;
 import static org.calendar.ortodox.iulian.FastLevel.STRICT;
-import static org.calendar.ortodox.iulian.Paschalion.fromJulian;
 import static org.calendar.ortodox.iulian.Paschalion.pascha;
-import static org.calendar.ortodox.iulian.Paschalion.toJulian;
+import static org.calendar.ortodox.iulian.Paschalion.weekday;
 import static org.calendar.ortodox.iulian.SundayNamer.within;
 
 import java.time.DayOfWeek;
@@ -19,7 +18,7 @@ import java.time.MonthDay;
 import java.util.Set;
 
 /**
- * Fasting of a day.
+ * Fasting of a day, given as an old-style date.
  * <ul>
  * <li>Monday, Wednesday, Friday: no oil, no fish; oil from Thomas Sunday to Pentecost and in the
  * days after a great feast.</li>
@@ -44,8 +43,8 @@ public final class FastRule {
 
     public FastLevel levelOf(LocalDate day, Rank rank) {
         long fromPascha = DAYS.between(pascha(day.getYear()), day);
-        MonthDay julian = MonthDay.from(toJulian(day));
-        DayOfWeek weekday = day.getDayOfWeek();
+        MonthDay julian = MonthDay.from(day);
+        DayOfWeek weekday = weekday(day);
         if (isFastFree(fromPascha, julian)) {
             return isWeeklyFastDay(weekday) ? FAST_FREE : NONE;
         }
@@ -99,14 +98,13 @@ public final class FastRule {
      * can begin on a weekend; Great Lent and the Apostles' fast always begin on a Monday.
      */
     private boolean opensFastOnWeekend(LocalDate day) {
-        int julianYear = toJulian(day).getYear();
-        return isOpeningWeekend(day, fromJulian(julianYear, 8, 1))
-                || isOpeningWeekend(day, fromJulian(julianYear, 11, 15));
+        return isOpeningWeekend(day, LocalDate.of(day.getYear(), 8, 1))
+                || isOpeningWeekend(day, LocalDate.of(day.getYear(), 11, 15));
     }
 
     private boolean isOpeningWeekend(LocalDate day, LocalDate fastStart) {
         long sinceStart = DAYS.between(fastStart, day);
-        return isWeekend(fastStart.getDayOfWeek()) && isWeekend(day.getDayOfWeek())
+        return isWeekend(weekday(fastStart)) && isWeekend(weekday(day))
                 && sinceStart >= 0 && sinceStart <= 1;
     }
 

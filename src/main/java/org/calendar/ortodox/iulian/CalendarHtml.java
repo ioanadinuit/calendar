@@ -51,10 +51,10 @@ public final class CalendarHtml {
 
     /** Columns: weekday, old-style day, civil day and month, mark, names, fast. */
     private void appendRow(StringBuilder html, CalendarDay day) {
-        boolean red = day.civilDate().getDayOfWeek() == DayOfWeek.SUNDAY
+        boolean red = day.weekday() == DayOfWeek.SUNDAY
                 || day.rank() == Rank.GREAT || day.rank() == Rank.RED;
         html.append("<tr").append(red ? " class=\"red\"" : "").append("><td>")
-                .append(WEEKDAYS[day.civilDate().getDayOfWeek().getValue() - 1])
+                .append(WEEKDAYS[day.weekday().getValue() - 1])
                 .append("</td><td class=\"num\">").append(day.julianDate().getDayOfMonth())
                 .append("</td><td class=\"num\">").append(day.civilDate().getDayOfMonth()).append(' ')
                 .append(MONTHS[day.civilDate().getMonthValue() - 1].substring(0, 3).toLowerCase())
@@ -65,7 +65,7 @@ public final class CalendarHtml {
 
     private void appendNames(StringBuilder html, CalendarDay day) {
         if (day.sunday() != null) {
-            String tone = SundayNamer.toneOf(day.civilDate());
+            String tone = SundayNamer.toneOf(day.julianDate());
             html.append("<span class=\"sunday\">").append(day.sunday().name()).append("</span><br/>")
                     .append("<span class=\"readings\">").append(day.sunday().readings())
                     .append(tone.isEmpty() ? "" : "; " + tone).append("</span><br/>");

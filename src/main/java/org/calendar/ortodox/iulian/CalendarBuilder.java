@@ -1,7 +1,6 @@
 package org.calendar.ortodox.iulian;
 
 import static java.time.temporal.ChronoUnit.DAYS;
-import static org.calendar.ortodox.iulian.Paschalion.fromJulian;
 import static org.calendar.ortodox.iulian.Paschalion.pascha;
 
 import java.time.LocalDate;
@@ -27,10 +26,9 @@ public final class CalendarBuilder {
     }
 
     private CalendarDay buildDay(LocalDate julian, SaintsSheet.Entry entry, SundayNamer sundays) {
-        LocalDate civil = fromJulian(julian.getYear(), julian.getMonthValue(), julian.getDayOfMonth());
         List<String> notes = new ArrayList<>();
         Rank rank = entry.rank();
-        int fromPascha = (int) DAYS.between(pascha(civil.getYear()), civil);
+        int fromPascha = (int) DAYS.between(pascha(julian.getYear()), julian);
         MovableFeasts.Feast movable = MovableFeasts.BY_DAYS_FROM_PASCHA.get(fromPascha);
         if (movable != null) {
             if (!movable.name().isEmpty()) {
@@ -42,7 +40,7 @@ public final class CalendarBuilder {
         if (opening != null) {
             notes.add(opening);
         }
-        return new CalendarDay(julian, civil, rank, sundays.sundayOn(civil), notes, entry.names(),
-                fastRule.levelOf(civil, rank));
+        return new CalendarDay(julian, Paschalion.weekday(julian), Paschalion.civil(julian), rank,
+                sundays.sundayOn(julian), notes, entry.names(), fastRule.levelOf(julian, rank));
     }
 }

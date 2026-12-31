@@ -20,8 +20,8 @@ public final class AppStart {
 
     private static void printDay(CalendarDay day) {
         String names = String.join(" | ", day.notes()) + " " + String.join(" | ", day.saints());
-        System.out.printf("%s (v. %s) %-3s %-4s %-22s %s%s%n", day.civilDate(), day.julianDate(),
-                day.civilDate().getDayOfWeek().toString().substring(0, 3), day.rank().mark(),
+        System.out.printf("%s (civil %s) %-3s %-4s %-22s %s%s%n", day.julianDate(), day.civilDate(),
+                day.weekday().toString().substring(0, 3), day.rank().mark(),
                 day.fast(), day.sunday() != null ? "[" + day.sunday().name() + "] " : "", names.trim());
     }
 }
