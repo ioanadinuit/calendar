@@ -1,33 +1,27 @@
 package org.calendar.ortodox.iulian;
 
-import org.calendar.ortodox.iulian.dates.GenerateDates;
-import org.calendar.ortodox.iulian.dates.SfintelePasti;
-import org.calendar.ortodox.iulian.html.CalendarHtml;
-import org.calendar.ortodox.iulian.model.ZiCalendar;
-import org.calendar.ortodox.iulian.pasers.CalendarReader;
-
-import java.time.LocalDate;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
-public class AppStart {
-    private static final String FILE = "calendar.xlsx";
+/** Usage: AppStart [old-style year] [output.html]. Also prints one line per day, for checking. */
+public final class AppStart {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+        int year = args.length > 0 ? Integer.parseInt(args[0]) : 2027;
+        Path output = Path.of(args.length > 1 ? args[1] : "calendar-" + year + ".html");
+        List<CalendarDay> days = new CalendarBuilder().build(year);
+        Files.writeString(output, new CalendarHtml().render(year, days), StandardCharsets.UTF_8);
+        days.forEach(AppStart::printDay);
+        System.out.println("Scris: " + output.toAbsolutePath());
+    }
 
-        CalendarReader calendarReader = new CalendarReader();
-        calendarReader.openWorkbook(FILE);
-        List<ZiCalendar> ziList = calendarReader.getSheet();
-        calendarReader.closeWorkBook();
-        GenerateDates generateDates = new GenerateDates();
-        generateDates.genereazaData(ziList);
-        ziList.forEach(
-            ziCalendar -> System.out.println(ziCalendar)
-        );
-        LocalDate sfPasti = LocalDate.of(2026, 04, 12);
-        SfintelePasti sfintelePasti = new SfintelePasti(sfPasti);
-        ziList = sfintelePasti.genereazaSarbatoriSfPasti(ziList);
-        CalendarHtml calendarHtml = new CalendarHtml("calendar-2026.html");
-        calendarHtml.writeToHtml(ziList);
-        calendarHtml.closeHtml();
+    private static void printDay(CalendarDay day) {
+        String names = String.join(" | ", day.notes()) + " " + String.join(" | ", day.saints());
+        System.out.printf("%s (v. %s) %-3s %-4s %-22s %s%s%n", day.civilDate(), day.julianDate(),
+                day.civilDate().getDayOfWeek().toString().substring(0, 3), day.rank().mark(),
+                day.fast(), day.sunday() != null ? "[" + day.sunday().name() + "] " : "", names.trim());
     }
 }
