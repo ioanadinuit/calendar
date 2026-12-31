@@ -30,13 +30,13 @@ final class SundayNames {
 
     /** Sundays from 10 weeks before Pascha (index 0) to Pentecost (index 17). */
     private static final Sunday[] PASCHAL = {
-        new Sunday("Duminica a 33-a după Rusalii (a Vameșului și a Fariseului) — Începutul Triodului",
+        new Sunday("Duminica a XXXIII-a după Rusalii (a Vameșului și a Fariseului) — Începutul Triodului",
                 "Ap. II Timotei 3, 10-15; Ev. Luca 18, 10-14"),
-        new Sunday("Duminica a 34-a după Rusalii (a Fiului Risipitor)",
+        new Sunday("Duminica a XXXIV-a după Rusalii (a Fiului Risipitor)",
                 "Ap. I Corinteni 6, 12-20; Ev. Luca 15, 11-32"),
-        new Sunday("Duminica a 35-a după Rusalii (a Înfricoșătoarei Judecăți) — Lăsatul secului de carne",
+        new Sunday("Duminica a XXXV-a după Rusalii (a Înfricoșătoarei Judecăți) — Lăsatul secului de carne",
                 "Ap. I Corinteni 8, 8-13; 9, 1-2; Ev. Matei 25, 31-46"),
-        new Sunday("Duminica a 36-a după Rusalii (a Izgonirii lui Adam din Rai) — Lăsatul secului de brânză, ouă și pește",
+        new Sunday("Duminica a XXXVI-a după Rusalii (a Izgonirii lui Adam din Rai) — Lăsatul secului de brânză, ouă și pește",
                 "Ap. Romani 13, 11-14; 14, 1-4; Ev. Matei 6, 14-21"),
         new Sunday("Duminica I a Postului Mare (a Ortodoxiei)",
                 "Ap. Evrei 11, 24-26; 32-40; Ev. Ioan 1, 43-51"),
