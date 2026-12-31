@@ -58,7 +58,7 @@ public final class SundayNamer {
         }
         int tone = (weeks - 1) % 8 + 1;
         int matinsGospel = weeks < 7 ? PENTECOSTARION_MATINS[weeks] : (weeks - 8) % 11 + 1;
-        return "glas " + tone + ", voscreasna " + matinsGospel;
+        return "glas " + tone + ", voscri. " + matinsGospel;
     }
 
     /** One cycle: from the Triodion of that year to the eve of the next Triodion. */

@@ -6,15 +6,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** Usage: AppStart [old-style year] [output.html]. Also prints one line per day, for checking. */
+/**
+ * Usage: AppStart [old-style year] [output folder]. Writes calendar-YEAR.html (one page per month)
+ * and calendar-YEAR-mare.html (large type); also prints one line per day, for checking.
+ */
 public final class AppStart {
 
     public static void main(String[] args) throws IOException {
         int year = args.length > 0 ? Integer.parseInt(args[0]) : 2027;
-        Path output = Path.of(args.length > 1 ? args[1] : "calendar-" + year + ".html");
+        Path folder = Path.of(args.length > 1 ? args[1] : ".");
         List<CalendarDay> days = new CalendarBuilder().build(year);
-        Files.writeString(output, new CalendarHtml().render(year, days), StandardCharsets.UTF_8);
+        write(folder.resolve("calendar-" + year + ".html"), CalendarHtml.Layout.COMPACT, year, days);
+        write(folder.resolve("calendar-" + year + "-mare.html"), CalendarHtml.Layout.LARGE, year, days);
         days.forEach(AppStart::printDay);
+    }
+
+    private static void write(Path output, CalendarHtml.Layout layout, int year, List<CalendarDay> days)
+            throws IOException {
+        Files.writeString(output, new CalendarHtml(layout).render(year, days), StandardCharsets.UTF_8);
         System.out.println("Scris: " + output.toAbsolutePath());
     }
 
