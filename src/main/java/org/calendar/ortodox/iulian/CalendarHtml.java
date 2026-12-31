@@ -1,9 +1,13 @@
 package org.calendar.ortodox.iulian;
 
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.List;
 
-/** Writes the year as HTML: one table per old-style month, one row per day. */
+/**
+ * Writes the year as a printable HTML page: a cover with the fasts and the legend, then one
+ * A4 page per old-style month, one row per day.
+ */
 public final class CalendarHtml {
 
     private static final String[] MONTHS = {"Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie",
@@ -11,54 +15,113 @@ public final class CalendarHtml {
     private static final String[] WEEKDAYS = {"L", "Ma", "Mi", "J", "V", "S", "D"};
 
     private static final String STYLE = """
-            body{font-family:Georgia,serif}
-            h3{color:red;margin-left:10px;page-break-before:always}
-            h3.first{page-break-before:avoid}
+            @page{size:A4;margin:11mm 12mm 10mm}
+            *{box-sizing:border-box}
+            body{font-family:Georgia,'Times New Roman','Liberation Serif',serif;color:#1c1c1c;margin:0;
+              font-size:8.6pt;line-height:1.22;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+            .page{page-break-after:always;max-width:186mm;margin:0 auto}
+            .page:last-child{page-break-after:auto}
+            .red,.red td{color:#a3122a}
+            h2{font-size:19pt;font-weight:normal;letter-spacing:.28em;text-transform:uppercase;color:#a3122a;
+              text-align:center;margin:0}
+            .sub{text-align:center;font-style:italic;color:#555;margin:1mm 0 2mm;font-size:8.5pt}
+            .rule{border:0;border-top:1.2pt solid #a3122a;border-bottom:.4pt solid #a3122a;height:2.2pt;margin:0 0 1mm}
             table{border-collapse:collapse;width:100%}
-            tr{border-bottom:1pt solid black}
-            td{padding:8px;vertical-align:top}
-            td.num{white-space:nowrap;text-align:right}
-            tr.red{color:red}
-            .sunday{font-weight:bold}
+            th{font-weight:normal;font-style:italic;color:#555;font-size:7.4pt;text-align:left;padding:0 1.5mm .6mm}
+            tr.day{border-bottom:.3pt solid #c9c2b8;page-break-inside:avoid}
+            tr.day td{padding:.75mm 1.5mm;vertical-align:top}
+            tr.sunday{background:#faf1ee;border-top:.6pt solid #a3122a}
+            td.sv{font-weight:bold;font-size:10pt;text-align:right;width:8mm;line-height:1.05}
+            td.sn{color:#666;font-size:7.6pt;white-space:nowrap;width:13mm;padding-top:1.1mm}
+            tr.red td.sn{color:#a3122a}
+            td.wd{width:7mm}
+            td.mark{width:7mm;white-space:nowrap;font-weight:bold}
+            td.fast{white-space:nowrap;text-align:right;font-style:italic;width:30mm}
+            .sunday-name{font-weight:bold}
             .readings{font-style:italic}
-            .note{color:blue;font-style:italic;font-weight:bolder}
-            td.fast{white-space:nowrap}
+            .note{color:#1f3f8f;font-style:italic;font-weight:bold}
+            .foot{text-align:center;color:#666;font-size:7.4pt;margin-top:1.5mm}
+            .cover{text-align:center;padding-top:38mm}
+            .cover .cross{font-size:46pt;color:#a3122a;line-height:1}
+            .cover h1{font-size:30pt;font-weight:normal;letter-spacing:.16em;text-transform:uppercase;
+              color:#a3122a;margin:8mm 0 2mm}
+            .cover .year{font-size:64pt;color:#a3122a;letter-spacing:.08em;margin:4mm 0 6mm}
+            .cover .style{font-size:13pt;font-style:italic}
+            .cover table{width:auto;margin:10mm auto 0;font-size:11pt}
+            .cover td{padding:1.2mm 4mm;text-align:left}
+            .cover td.what{font-weight:bold}
+            .cover .legend{margin:12mm auto 0;font-size:10pt;line-height:1.7;max-width:150mm}
+            @media screen{body{background:#eee}.page{background:#fff;margin:6mm auto;padding:11mm 12mm;
+              box-shadow:0 0 4px #999}}
             """;
 
     public String render(int julianYear, List<CalendarDay> days) {
         StringBuilder html = new StringBuilder();
-        html.append("<!DOCTYPE html><html lang=\"ro\"><head><meta charset=\"UTF-8\"><title>Calendar ")
+        html.append("<!DOCTYPE html><html lang=\"ro\"><head><meta charset=\"UTF-8\"><title>Calendar creștin ortodox ")
                 .append(julianYear).append("</title><style>").append(STYLE).append("</style></head><body>\n");
-        int month = 0;
-        for (CalendarDay day : days) {
-            if (day.julianDate().getMonthValue() != month) {
-                month = day.julianDate().getMonthValue();
-                appendMonthHeader(html, month, julianYear);
-            }
-            appendRow(html, day);
+        appendCover(html, julianYear);
+        for (int month = 1; month <= 12; month++) {
+            int current = month;
+            appendMonth(html, julianYear, month,
+                    days.stream().filter(d -> d.julianDate().getMonthValue() == current).toList());
         }
-        return html.append("</tbody></table>\n</body></html>").toString();
+        return html.append("</body></html>").toString();
     }
 
-    private void appendMonthHeader(StringBuilder html, int month, int julianYear) {
-        if (month > 1) {
-            html.append("</tbody></table>\n");
-        }
-        html.append("<h3").append(month == 1 ? " class=\"first\"" : "").append(">")
-                .append(MONTHS[month - 1]).append(' ').append(julianYear).append("</h3>\n")
-                .append("<table><tbody>\n");
+    private void appendCover(StringBuilder html, int year) {
+        LocalDate pascha = Paschalion.pascha(year);
+        html.append("<div class=\"page cover\"><div class=\"cross\">☦</div>")
+                .append("<h1>Calendar creștin ortodox</h1><div class=\"style\">pe stil vechi</div>")
+                .append("<div class=\"year\">").append(year).append("</div><hr class=\"rule\"/><table>");
+        appendCoverRow(html, "Sfintele Paști", pascha, null);
+        appendCoverRow(html, "Postul Sfintelor Paști", pascha.minusDays(48), pascha.minusDays(1));
+        appendCoverRow(html, "Postul Sfinților Apostoli", pascha.plusDays(57), LocalDate.of(year, 6, 28));
+        appendCoverRow(html, "Postul Adormirii Maicii Domnului", LocalDate.of(year, 8, 1), LocalDate.of(year, 8, 14));
+        appendCoverRow(html, "Postul Nașterii Domnului", LocalDate.of(year, 11, 15), LocalDate.of(year, 12, 24));
+        html.append("</table><div class=\"legend\">")
+                .append("<span class=\"red\"><b>(†)</b></span> sărbători mari &nbsp;·&nbsp; ")
+                .append("<span class=\"red\"><b>†)</b></span> sărbători mijlocii &nbsp;·&nbsp; <b>†</b> sărbători mici<br/>")
+                .append("<i>(ulei și vin)</i> dezlegare la ulei și vin &nbsp;·&nbsp; <i>(pește)</i> dezlegare la pește<br/>")
+                .append("<i>(harți)</i> zi fără post &nbsp;·&nbsp; <i>(brânză, ouă, pește)</i> în săptămâna albă<br/>")
+                .append("<i>(post)</i>, <i>(post negru)</i> zile de post rânduite la dată<br/>")
+                .append("În fiecare lună: SV — data pe stil vechi, SN — data pe stil nou.</div></div>\n");
     }
 
-    /** Columns: weekday, old-style day, civil day and month, mark, names, fast. */
+    private void appendCoverRow(StringBuilder html, String what, LocalDate from, LocalDate to) {
+        html.append("<tr><td class=\"what\">").append(what).append("</td><td>").append(longDate(from));
+        if (to != null) {
+            html.append(" – ").append(longDate(to));
+        }
+        html.append("</td></tr>");
+    }
+
+    /** Old-style date in words, with the civil date in brackets. */
+    private String longDate(LocalDate oldStyle) {
+        LocalDate civil = Paschalion.civil(oldStyle);
+        return oldStyle.getDayOfMonth() + " " + MONTHS[oldStyle.getMonthValue() - 1].toLowerCase()
+                + " (" + civil.getDayOfMonth() + " " + MONTHS[civil.getMonthValue() - 1].toLowerCase() + ")";
+    }
+
+    private void appendMonth(StringBuilder html, int year, int month, List<CalendarDay> days) {
+        html.append("<div class=\"page\"><h2>").append(MONTHS[month - 1]).append("</h2>")
+                .append("<div class=\"sub\">").append(year).append(" · ").append(days.size())
+                .append(" zile · stil vechi</div><hr class=\"rule\"/>\n<table><thead><tr>")
+                .append("<th>SV</th><th>SN</th><th></th><th></th><th></th><th></th></tr></thead><tbody>\n");
+        days.forEach(day -> appendRow(html, day));
+        html.append("</tbody></table><div class=\"foot\">Calendar creștin ortodox pe stil vechi ")
+                .append(year).append("</div></div>\n");
+    }
+
+    /** Columns: old-style day, civil day and month, weekday, mark, names, fast. */
     private void appendRow(StringBuilder html, CalendarDay day) {
-        boolean red = day.weekday() == DayOfWeek.SUNDAY
-                || day.rank() == Rank.GREAT || day.rank() == Rank.RED;
-        html.append("<tr").append(red ? " class=\"red\"" : "").append("><td>")
-                .append(WEEKDAYS[day.weekday().getValue() - 1])
-                .append("</td><td class=\"num\">").append(day.julianDate().getDayOfMonth())
-                .append("</td><td class=\"num\">").append(day.civilDate().getDayOfMonth()).append(' ')
+        boolean sunday = day.weekday() == DayOfWeek.SUNDAY;
+        boolean red = sunday || day.rank() == Rank.GREAT || day.rank() == Rank.RED;
+        html.append("<tr class=\"day").append(sunday ? " sunday" : "").append(red ? " red" : "")
+                .append("\"><td class=\"sv\">").append(day.julianDate().getDayOfMonth())
+                .append("</td><td class=\"sn\">").append(day.civilDate().getDayOfMonth()).append(' ')
                 .append(MONTHS[day.civilDate().getMonthValue() - 1].substring(0, 3).toLowerCase())
-                .append("</td><td>").append(day.rank().mark()).append("</td><td>");
+                .append("</td><td class=\"wd\">").append(WEEKDAYS[day.weekday().getValue() - 1])
+                .append("</td><td class=\"mark\">").append(day.rank().mark()).append("</td><td>");
         appendNames(html, day);
         html.append("</td><td class=\"fast\">").append(day.fast().label()).append("</td></tr>\n");
     }
@@ -66,13 +129,13 @@ public final class CalendarHtml {
     private void appendNames(StringBuilder html, CalendarDay day) {
         if (day.sunday() != null) {
             String tone = SundayNamer.toneOf(day.julianDate());
-            html.append("<span class=\"sunday\">").append(day.sunday().name()).append("</span><br/>")
+            html.append("<span class=\"sunday-name\">").append(day.sunday().name()).append("</span><br/>")
                     .append("<span class=\"readings\">").append(day.sunday().readings())
                     .append(tone.isEmpty() ? "" : "; " + tone).append("</span><br/>");
         }
         for (String note : day.notes()) {
             html.append("<span class=\"note\">").append(note).append("</span><br/>");
         }
-        html.append(String.join("<br/>", day.saints()));
+        html.append(String.join("; ", day.saints()));
     }
 }
