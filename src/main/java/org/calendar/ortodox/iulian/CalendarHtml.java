@@ -5,8 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Writes the year as a printable HTML page: a cover with the fasts and the legend, then one
- * A4 page per old-style month, one row per day.
+ * Writes the year as a printable HTML page in large type: a cover with the fasts and the legend,
+ * then each old-style month on two A4 pages (the month heading repeats), one row per day.
  */
 public final class CalendarHtml {
 
@@ -15,43 +15,44 @@ public final class CalendarHtml {
     private static final String[] WEEKDAYS = {"L", "Ma", "Mi", "J", "V", "S", "D"};
 
     private static final String STYLE = """
-            @page{size:A4;margin:11mm 12mm 10mm}
+            @page{size:A4;margin:8mm 9mm 8mm}
             *{box-sizing:border-box}
             body{font-family:Georgia,'Times New Roman','Liberation Serif',serif;color:#1c1c1c;margin:0;
-              font-size:8.6pt;line-height:1.22;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-            .page{page-break-after:always;max-width:186mm;margin:0 auto}
+              font-size:13.5pt;line-height:1.2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+            .page{page-break-after:always;max-width:192mm;margin:0 auto}
             .page:last-child{page-break-after:auto}
             .red,.red td{color:#a3122a}
-            h2{font-size:19pt;font-weight:normal;letter-spacing:.28em;text-transform:uppercase;color:#a3122a;
+            h2{font-size:23pt;font-weight:normal;letter-spacing:.28em;text-transform:uppercase;color:#a3122a;
               text-align:center;margin:0}
-            .sub{text-align:center;font-style:italic;color:#555;margin:1mm 0 2mm;font-size:8.5pt}
+            .sub{text-align:center;font-style:italic;color:#555;margin:1mm 0 2mm;font-size:10.5pt;font-weight:normal}
             .rule{border:0;border-top:1.2pt solid #a3122a;border-bottom:.4pt solid #a3122a;height:2.2pt;margin:0 0 1mm}
             table{border-collapse:collapse;width:100%}
-            th{font-weight:normal;font-style:italic;color:#555;font-size:7.4pt;text-align:left;padding:0 1.5mm .6mm}
+            th{font-weight:normal;font-style:italic;color:#555;font-size:9.5pt;text-align:left;padding:0 1.5mm .6mm}
+            th.month{padding:0;font-style:normal}
             tr.day{border-bottom:.3pt solid #c9c2b8;page-break-inside:avoid}
-            tr.day td{padding:.75mm 1.5mm;vertical-align:top}
+            tr.day td{padding:1mm 1.5mm;vertical-align:top}
             tr.sunday{background:#faf1ee;border-top:.6pt solid #a3122a}
-            td.sv{font-weight:bold;font-size:10pt;text-align:right;width:8mm;line-height:1.05}
-            td.sn{color:#666;font-size:7.6pt;white-space:nowrap;width:13mm;padding-top:1.1mm}
+            td.sv{font-weight:bold;font-size:16pt;text-align:right;width:11mm;line-height:1.05}
+            td.sn{color:#555;font-size:11pt;white-space:nowrap;width:18mm;padding-top:2mm}
             tr.red td.sn{color:#a3122a}
-            td.wd{width:7mm}
-            td.mark{width:7mm;white-space:nowrap;font-weight:bold}
-            td.fast{white-space:nowrap;text-align:right;font-style:italic;width:30mm}
+            td.wd{width:10mm}
+            td.mark{width:10mm;white-space:nowrap;font-weight:bold}
+            td.fast{white-space:nowrap;text-align:right;font-style:italic}
             .sunday-name{font-weight:bold}
             .readings{font-style:italic}
             .note{color:#1f3f8f;font-style:italic;font-weight:bold}
-            .foot{text-align:center;color:#666;font-size:7.4pt;margin-top:1.5mm}
+            .foot{text-align:center;color:#666;font-size:9pt;margin-top:1.5mm}
             .cover{text-align:center;padding-top:38mm}
             .cover .cross{font-size:46pt;color:#a3122a;line-height:1}
             .cover h1{font-size:30pt;font-weight:normal;letter-spacing:.16em;text-transform:uppercase;
               color:#a3122a;margin:8mm 0 2mm}
             .cover .year{font-size:64pt;color:#a3122a;letter-spacing:.08em;margin:4mm 0 6mm}
             .cover .style{font-size:13pt;font-style:italic}
-            .cover table{width:auto;margin:10mm auto 0;font-size:11pt}
+            .cover table{width:auto;margin:10mm auto 0;font-size:13pt}
             .cover td{padding:1.2mm 4mm;text-align:left}
             .cover td.what{font-weight:bold}
-            .cover .legend{margin:12mm auto 0;font-size:10pt;line-height:1.7;max-width:150mm}
-            @media screen{body{background:#eee}.page{background:#fff;margin:6mm auto;padding:11mm 12mm;
+            .cover .legend{margin:12mm auto 0;font-size:12pt;line-height:1.7;max-width:175mm}
+            @media screen{body{background:#eee}.page{background:#fff;margin:6mm auto;padding:8mm 9mm;
               box-shadow:0 0 4px #999}}
             """;
 
@@ -103,9 +104,9 @@ public final class CalendarHtml {
     }
 
     private void appendMonth(StringBuilder html, int year, int month, List<CalendarDay> days) {
-        html.append("<div class=\"page\"><h2>").append(MONTHS[month - 1]).append("</h2>")
-                .append("<div class=\"sub\">").append(year).append(" · ").append(days.size())
-                .append(" zile · stil vechi</div><hr class=\"rule\"/>\n<table><thead><tr>")
+        html.append("<div class=\"page\"><table><thead><tr><th colspan=\"6\" class=\"month\"><h2>")
+                .append(MONTHS[month - 1]).append("</h2><div class=\"sub\">").append(year).append(" · ")
+                .append(days.size()).append(" zile · stil vechi</div><hr class=\"rule\"/></th></tr>\n<tr>")
                 .append("<th>SV</th><th>SN</th><th></th><th></th><th></th><th></th></tr></thead><tbody>\n");
         days.forEach(day -> appendRow(html, day));
         html.append("</tbody></table><div class=\"foot\">Calendar creștin ortodox pe stil vechi ")
