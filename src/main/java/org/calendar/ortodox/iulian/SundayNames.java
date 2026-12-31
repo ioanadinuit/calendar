@@ -3,6 +3,13 @@ package org.calendar.ortodox.iulian;
 /** Names and readings of the Sundays of the year. */
 final class SundayNames {
 
+    /** A fixed feast of the Lord that falls on a Sunday: the Sunday keeps the feast's readings. */
+    static final Sunday ON_CROSS = new Sunday("Duminica Înălțării Sfintei Cruci",
+            "Ap. 1 Corinteni 1, 18-24; Ev. Ioan 19, 6-11, 13-20, 25-28, 30-35");
+    static final Sunday ON_NATIVITY = new Sunday("Duminica Nașterii Domnului",
+            "Ap. Galateni 4, 4-7; Ev. Matei 2, 1-12");
+    static final Sunday ON_THEOPHANY = new Sunday("Duminica Botezului Domnului",
+            "Ap. Tit 2, 11-14; 3, 4-7; Ev. Matei 3, 13-17");
     static final Sunday BEFORE_CROSS = new Sunday("Duminica dinaintea Înălțării Sfintei Cruci",
             "Ap. Galateni 6, 11-18; Ev. Ioan 3, 13-17");
     static final Sunday AFTER_CROSS = new Sunday("Duminica după Înălțarea Sfintei Cruci",

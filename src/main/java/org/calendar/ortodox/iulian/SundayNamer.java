@@ -70,6 +70,20 @@ public final class SundayNamer {
         addLukeSundays(afterCross, year);
         LocalDate afterTheophany = addNativitySundays(year);
         addSundaysBeforeTriodion(afterTheophany, pascha(year + 1).minusWeeks(10));
+        addFeastSundays(year);
+    }
+
+    /** The Cross, Nativity or Theophany on a Sunday: the day is still written as a Sunday. */
+    private void addFeastSundays(int year) {
+        addIfSunday(LocalDate.of(year, 9, 14), SundayNames.ON_CROSS);
+        addIfSunday(LocalDate.of(year, 12, 25), SundayNames.ON_NATIVITY);
+        addIfSunday(LocalDate.of(year + 1, 1, 6), SundayNames.ON_THEOPHANY);
+    }
+
+    private void addIfSunday(LocalDate feast, Sunday sunday) {
+        if (Paschalion.weekday(feast) == java.time.DayOfWeek.SUNDAY) {
+            names.put(feast, sunday);
+        }
     }
 
     private void addPaschalSundays(LocalDate pascha) {
